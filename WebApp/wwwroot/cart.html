@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Demo Shop - Shopping Cart</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-logo"><a href="/index.html">Demo Shop</a></div>
+        <div id="header-links"></div>
+        <div class="search-box">
+            <form action="/search.html" method="get">
+                <input type="text" id="small-searchterms" name="q" placeholder="Search store...">
+                <input type="submit" class="search-box-button" value="Search">
+            </form>
+        </div>
+    </div>
+
+    <!-- Cart content -->
+    <div class="page-body">
+        <div class="page-title"><h1>Shopping Cart</h1></div>
+
+        <div class="order-summary-content">
+            <div id="empty-cart-message">Your Shopping Cart is empty!</div>
+
+            <div id="cart-content" style="display:none">
+                <table class="cart">
+                    <thead>
+                        <tr>
+                            <th>Remove</th>
+                            <th>Product</th>
+                            <th>Unit Price</th>
+                            <th>Qty</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cart-body">
+                        <!-- Rows filled by JavaScript -->
+                    </tbody>
+                </table>
+
+                <div class="cart-footer">
+                    <input type="button" name="updatecart" value="Update shopping cart" onclick="updateCart()">
+                    <input type="button" name="continueshopping" value="Continue shopping" onclick="window.location.href='/index.html'">
+                    <br><br>
+                    <label>
+                        <input type="checkbox" id="termsofservice"> I agree to the terms of service
+                    </label>
+                    <button id="checkout" onclick="checkout()">Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/store.js"></script>
+    <script>
+        // Render the cart when the page loads
+        renderCart();
+
+        function renderCart() {
+            var cart = getCart();
+            var emptyMsg = document.getElementById("empty-cart-message");
+            var cartContent = document.getElementById("cart-content");
+            var cartBody = document.getElementById("cart-body");
+
+            if (cart.length === 0) {
+                emptyMsg.style.display = "block";
+                cartContent.style.display = "none";
+                return;
+            }
+
+            emptyMsg.style.display = "none";
+            cartContent.style.display = "block";
+
+            // Build table rows
+            var html = "";
+            cart.forEach(function (item, index) {
+                html += '<tr>' +
+                    '<td><input type="checkbox" name="removefromcart" data-index="' + index + '"></td>' +
+                    '<td class="product"><a class="product-name" href="#">' + item.name + '</a></td>' +
+                    '<td><span class="product-unit-price">' + item.price.toFixed(2) + '</span></td>' +
+                    '<td><input type="text" class="qty-input" data-index="' + index + '" value="' + item.quantity + '"></td>' +
+                    '</tr>';
+            });
+            cartBody.innerHTML = html;
+        }
+
+        function updateCart() {
+            var cart = getCart();
+
+            // First update quantities from inputs
+            var qtyInputs = document.querySelectorAll(".qty-input");
+            qtyInputs.forEach(function (input) {
+                var index = parseInt(input.getAttribute("data-index"));
+                var newQty = parseInt(input.value);
+                if (!isNaN(newQty) && newQty > 0 && index < cart.length) {
+                    cart[index].quantity = newQty;
+                }
+            });
+
+            // Then remove checked items (go backwards to keep indexes correct)
+            var removeBoxes = document.querySelectorAll("input[name='removefromcart']:checked");
+            var indexesToRemove = [];
+            removeBoxes.forEach(function (box) {
+                indexesToRemove.push(parseInt(box.getAttribute("data-index")));
+            });
+            indexesToRemove.sort(function (a, b) { return b - a; }); // reverse order
+            indexesToRemove.forEach(function (i) {
+                cart.splice(i, 1);
+            });
+
+            saveCart(cart);
+            updateNavBar();
+            renderCart();
+        }
+
+        function checkout() {
+            var terms = document.getElementById("termsofservice");
+            if (!terms.checked) {
+                alert("Please accept the terms of service.");
+                return;
+            }
+            window.location.href = "/checkout.html";
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Demo Shop - Search</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-logo"><a href="/index.html">Demo Shop</a></div>
+        <div id="header-links"></div>
+        <div class="search-box">
+            <form action="/search.html" method="get">
+                <input type="text" id="small-searchterms" name="q" placeholder="Search store...">
+                <input type="submit" class="search-box-button" value="Search">
+            </form>
+        </div>
+    </div>
+
+    <!-- Search page -->
+    <div class="page-body">
+        <div class="page-title"><h1>Search</h1></div>
+
+        <div class="search-results">
+            <!-- Search form -->
+            <div class="form-group">
+                <label for="q">Search term:</label>
+                <input type="text" id="q">
+            </div>
+
+            <div class="form-group">
+                <label><input type="checkbox" id="adv" onchange="toggleAdvanced()"> Advanced search</label>
+            </div>
+
+            <div id="advanced-options" style="display:none">
+                <div class="form-group">
+                    <label for="cid">Category:</label>
+                    <select id="cid">
+                        <option value="">All</option>
+                        <option value="Books">Books</option>
+                        <option value="Computers">Computers</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Price range:</label>
+                    <input type="text" id="pf" placeholder="From" style="width:80px; display:inline">
+                    -
+                    <input type="text" id="pt" placeholder="To" style="width:80px; display:inline">
+                </div>
+                <div class="form-group">
+                    <label><input type="checkbox" id="sid"> Search in product descriptions</label>
+                </div>
+            </div>
+
+            <input type="button" class="search-button" value="Search" onclick="doSearch()">
+
+            <hr>
+
+            <!-- Results area -->
+            <div id="search-results-area"></div>
+        </div>
+    </div>
+
+    <script src="/js/store.js"></script>
+    <script>
+        // On page load, check if there's a search term in the URL
+        var urlParams = new URLSearchParams(window.location.search);
+        var initialTerm = urlParams.get("q");
+
+        if (initialTerm !== null) {
+            document.getElementById("q").value = initialTerm;
+
+            // Check for advanced search params
+            if (urlParams.get("adv") === "true") {
+                document.getElementById("adv").checked = true;
+                document.getElementById("advanced-options").style.display = "block";
+
+                var cid = urlParams.get("cid");
+                if (cid) document.getElementById("cid").value = cid;
+
+                var pf = urlParams.get("pf");
+                if (pf) document.getElementById("pf").value = pf;
+
+                var pt = urlParams.get("pt");
+                if (pt) document.getElementById("pt").value = pt;
+
+                if (urlParams.get("sid") === "true") {
+                    document.getElementById("sid").checked = true;
+                }
+            }
+
+            // Run the search automatically
+            doSearch();
+        }
+
+        function toggleAdvanced() {
+            var adv = document.getElementById("adv");
+            document.getElementById("advanced-options").style.display = adv.checked ? "block" : "none";
+        }
+
+        function doSearch() {
+            var term = document.getElementById("q").value;
+            var advChecked = document.getElementById("adv").checked;
+
+            var options = {};
+            if (advChecked) {
+                options.category = document.getElementById("cid").value;
+                options.priceFrom = document.getElementById("pf").value;
+                options.priceTo = document.getElementById("pt").value;
+                options.searchInDescriptions = document.getElementById("sid").checked;
+            }
+
+            var results = searchProducts(term, options);
+            var area = document.getElementById("search-results-area");
+
+            if (results.length === 0) {
+                area.innerHTML = '<div class="no-result">No products were found that matched your criteria.</div>';
+                return;
+            }
+
+            var html = "";
+            results.forEach(function (p) {
+                html += '<div class="product-item">' +
+                    '<div>' +
+                        '<h2 class="product-title"><a href="#">' + p.name + '</a></h2>' +
+                        '<p>' + p.description + '</p>' +
+                    '</div>' +
+                    '<div style="text-align:right">' +
+                        '<span class="actual-price">' + p.price.toFixed(2) + '</span><br>' +
+                        '<input type="button" value="Add to cart" onclick="addProductToCart(' + p.id + ')" style="margin-top:5px">' +
+                    '</div>' +
+                    '</div>';
+            });
+            area.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

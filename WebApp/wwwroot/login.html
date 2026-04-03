@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Demo Shop - Login</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-logo"><a href="/index.html">Demo Shop</a></div>
+        <div id="header-links"></div>
+        <div class="search-box">
+            <form action="/search.html" method="get">
+                <input type="text" id="small-searchterms" name="q" placeholder="Search store...">
+                <input type="submit" class="search-box-button" value="Search">
+            </form>
+        </div>
+    </div>
+
+    <!-- Login form -->
+    <div class="page-body">
+        <div class="page-title"><h1>Login</h1></div>
+
+        <div id="error-container"></div>
+
+        <form id="login-form" onsubmit="return handleLogin(event)">
+            <div class="form-group">
+                <label for="Email">Email:</label>
+                <input type="text" id="Email">
+            </div>
+            <div class="form-group">
+                <label for="Password">Password:</label>
+                <input type="password" id="Password">
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="RememberMe"> Remember me
+                </label>
+            </div>
+            <input type="submit" class="login-button" value="Log in">
+        </form>
+
+        <p><a href="/passwordrecovery.html">Forgot password?</a></p>
+    </div>
+
+    <script src="/js/store.js"></script>
+    <script>
+        function handleLogin(e) {
+            e.preventDefault();
+
+            var email = document.getElementById("Email").value;
+            var password = document.getElementById("Password").value;
+
+            var result = loginUser(email, password);
+
+            if (result.success) {
+                // Redirect to home page after successful login
+                window.location.href = "/index.html";
+            } else {
+                // Show error message
+                document.getElementById("error-container").innerHTML =
+                    '<div class="validation-summary-errors"><span>' + result.error + '</span></div>';
+            }
+
+            return false;
+        }
+    </script>
+</body>
+</html>
